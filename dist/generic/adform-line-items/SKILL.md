@@ -182,8 +182,7 @@ primary cap (e.g. Max eCPC) is the binding constraint.
 ```graphql
 {
   rtbLineItemInventory(id: "99999", pagination: { offset: 0, limit: 50 }) {
-    inventorySources { id name }
-    totalCount
+    rtbLineItemInventory { id buyingType bidMultiplier deals { id bidPrice } }
   }
 }
 ```

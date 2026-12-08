@@ -111,7 +111,7 @@ expressions.
 ### Get RTB tag
 
 ```graphql
-{ rtbTag(id: "85543973") { id uuid type campaignId active paused } }
+{ rtbTag(id: "85543973") { id uuid campaignId active } }
 ```
 
 Use `graphql_introspect` on `RtbTag` to discover available fields including destination URLs
@@ -120,7 +120,7 @@ and settings.
 ### Get direct tag
 
 ```graphql
-{ directTag(id: "85543974") { id uuid type campaignId active paused } }
+{ directTag(id: "85543974") { id uuid campaignId active paused } }
 ```
 
 ---

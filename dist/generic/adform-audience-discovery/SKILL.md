@@ -129,16 +129,22 @@ customer data, and campaign interactions.
 ```graphql
 {
   buyerAudiences(
-    filters: [{ fieldName: "buyerAudience.advertisers.advertiserIds", operation: intersects, values: ["71883"] }]
     pagination: { offset: 0, limit: 25 }
   ) {
-    buyerAudiences { id name status categoryId ttl }
+    buyerAudiences {
+      id name status categoryId ttl
+      advertisers { advertiserIds allAdvertisers }
+    }
     totalCount
   }
 }
 ```
 
 Note: the outer query name and the inner list field share the same name (`buyerAudiences`).
+
+`buyerAudiences` takes only `pagination` (and `expectedRuleFormat`), with no `filters`
+argument. To find one advertiser's segments, page through the list and keep the rows whose
+`advertisers.advertiserIds` contains that advertiser, or where `allAdvertisers` is true.
 
 ### Audience Categories
 

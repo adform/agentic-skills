@@ -47,7 +47,7 @@ items.
 ## Get candidate campaign tree
 
 ```graphql
-{ mediaPlanContent(id: "b2d428ae-0000-0000-0000-000000000000") { id } }
+{ mediaPlanContent(id: "b2d428ae-0000-0000-0000-000000000000") { mediaPlanId campaign { id name advertiserId } } }
 ```
 
 Use `graphql_introspect` on `MediaPlanContent` to discover the full tree structure —

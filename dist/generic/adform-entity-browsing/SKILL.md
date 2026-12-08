@@ -167,7 +167,13 @@ spend; for actual cost use adform-stats-performance.
 ## 7. Get RTB domain settings
 
 ```graphql
-{ rtbDomains(id: "71883") { mode domains } }
+{
+  rtbDomains(id: "71883") {
+    includedDomainsSource includedDomainsTemplateId includedDomains
+    excludedDomainsSource excludedDomainsTemplateId excludedDomains
+    excludeUnknownDomains
+  }
+}
 ```
 
 ---
