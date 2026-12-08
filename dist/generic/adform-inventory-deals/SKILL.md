@@ -131,7 +131,7 @@ catalogue use `marketplaceDeals`. Do not request `inventorySources` in the same 
 ```graphql
 {
   buyerDealGroups(
-    filters: { advertiserIds: ["71883"] }
+    filters: { advertiserIds: ["11111"] }
     pagination: { offset: 0, limit: 20 }
   ) {
     dealGroups { id name status dealIds { inventorySourceId dealId } }

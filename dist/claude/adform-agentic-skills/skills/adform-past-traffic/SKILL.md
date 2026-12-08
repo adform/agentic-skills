@@ -85,7 +85,7 @@ Each app is identified by its Adform app `id` only — the input takes no bundle
       key: "li-88888"
       lineItem: {
         name: "Past traffic"
-        campaignId: "3993873"
+        campaignId: "22222"
         placementId: "88888"
         periods: [{ start: "2026-07-01", end: "2026-07-31" }]
         pricing: { cpm: { price: 2.5 } }
