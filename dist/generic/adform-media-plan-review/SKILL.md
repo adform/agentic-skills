@@ -26,7 +26,7 @@ available fields. Keep calls sequential (~1–2s apart).
 ```graphql
 {
   mediaPlans(
-    advertiserIds: ["71883"]
+    advertiserIds: ["11111"]
     pagination: { offset: 0, limit: 20 }
   ) {
     mediaPlans { id name advertiserId comment schedule { startDate endDate timeZoneId } budget { currency amount } }
@@ -47,7 +47,7 @@ items.
 ## Get candidate campaign tree
 
 ```graphql
-{ mediaPlanContent(id: "b2d428ae-0000-0000-0000-000000000000") { id } }
+{ mediaPlanContent(id: "b2d428ae-0000-0000-0000-000000000000") { mediaPlanId campaign { id name advertiserId } } }
 ```
 
 Use `graphql_introspect` on `MediaPlanContent` to discover the full tree structure —
@@ -62,7 +62,7 @@ then pass its parameters. The filter field is `recommendationTypes`.
 {
   mediaPlanRecommendations(
     mediaPlan: {
-      advertiserId: "71883"
+      advertiserId: "11111"
       goals: { kpis: [{ performance: { ctr: { rate: 0.005 } } }] }
       schedule: { startDate: "2026-07-01", endDate: "2026-07-31", timeZoneId: "Europe/Berlin" }
     }

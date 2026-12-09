@@ -10,8 +10,8 @@ description: >-
 
 # Adform inventory and deals
 
-Explore marketplace inventory sources, browse and search deals and open auctions, inspect deal
-groups, and check past traffic. Read-only.
+Explore marketplace inventory sources, browse and search deals, inspect deal groups, and check
+past traffic. Read-only.
 
 ## Connection & tooling
 
@@ -100,18 +100,24 @@ are in EUR rather than asking the user for a currency.
 
 ---
 
-## 3. Search open auctions
+## 3. Open auctions and the marketplace deal catalogue
 
-Must provide `advertiserId` or `campaignId`. Do not pass a sort argument.
+The schema has no open-auction search. Open-auction supply is bought through an inventory
+source with `buyingType: openExchange`, so browse it with the inventory-source query in
+section 2. Marketplace deals are `private` or `preferred` only; to browse the full deal
+catalogue use `marketplaceDeals`. Do not request `inventorySources` in the same call.
 
 ```graphql
 {
-  searchOpenAuctions(
-    advertiserId: "71883"
-    limit: 20
+  inventoryMarketplaceListItems(
+    pagination: { offset: 0, limit: 20 }
   ) {
-    results { id name inventorySourceId inventorySourceName country channel bannerTypes sizes }
-    next previous totalCount
+    marketplaceDeals {
+      id dealId name type price currencyCode
+      inventorySource { id name }
+      channels environments
+    }
+    hasMoreItems totalCount
   }
 }
 ```
@@ -125,10 +131,10 @@ Must provide `advertiserId` or `campaignId`. Do not pass a sort argument.
 ```graphql
 {
   buyerDealGroups(
-    filters: { advertiserId: "71883" }
+    filters: { advertiserIds: ["11111"] }
     pagination: { offset: 0, limit: 20 }
   ) {
-    dealGroups { id name status dealIds }
+    dealGroups { id name status dealIds { inventorySourceId dealId } }
     totalCount
   }
 }
@@ -137,7 +143,7 @@ Must provide `advertiserId` or `campaignId`. Do not pass a sort argument.
 ### Get deal group detail
 
 ```graphql
-{ buyerDealGroup(id: "12345") { id name status dealIds } }
+{ buyerDealGroup(id: "12345") { id name status dealIds { inventorySourceId dealId } } }
 ```
 
 ---

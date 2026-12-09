@@ -42,13 +42,15 @@ sequential (~1–2s apart).
 ```graphql
 {
   inventoryMarketplaceAppPastTraffic(
-    apps: [{ bundleId: "com.example.app", store: "google" }]
+    apps: [{ id: "12345" }]
   ) {
-    bundleId
+    id
     trafficCounts { cookies requests }
   }
 }
 ```
+
+Each app is identified by its Adform app `id` only — the input takes no bundle ID or store.
 
 ## Deal past traffic
 
@@ -79,13 +81,31 @@ sequential (~1–2s apart).
 ```graphql
 {
   rtbLineItemPastTraffic(
-    lineItems: [{ lineItemId: "99999", campaignId: "3993873" }]
+    lineItems: [{
+      key: "li-88888"
+      lineItem: {
+        name: "Past traffic"
+        campaignId: "22222"
+        placementId: "88888"
+        periods: [{ start: "2026-07-01", end: "2026-07-31" }]
+        pricing: { cpm: { price: 2.5 } }
+        inventories: [{ id: "42", buyingType: openExchange }]
+        targetings: [{ name: "All users" }]
+        environments: [web]
+      }
+    }]
   ) {
-    lineItemId
-    trafficCounts { cookies requests }
+    dateOfTraffic
+    keyspaceVersion
+    levels { key cookies availableImpressions }
   }
 }
 ```
+
+Each entry pairs a `key` of your choosing with a full `ForecastingRtbLineItemInput`, built
+from the live line item the same way as in adform-bid-landscape. The query returns one object,
+not a list; each entry in `levels` carries back the `key` you sent. Counts are for the single
+day in `dateOfTraffic`.
 
 ## Deal plus line item past traffic
 

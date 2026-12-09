@@ -182,8 +182,7 @@ primary cap (e.g. Max eCPC) is the binding constraint.
 ```graphql
 {
   rtbLineItemInventory(id: "99999", pagination: { offset: 0, limit: 50 }) {
-    inventorySources { id name }
-    totalCount
+    rtbLineItemInventory { id buyingType bidMultiplier deals { id bidPrice } }
   }
 }
 ```
@@ -309,7 +308,7 @@ Resolve `mediaUuid` from direct line items to publisher names:
 ```graphql
 {
   adsByCampaignId(
-    campaignId: "3993873"
+    campaignId: "22222"
     pagination: { offset: 0, limit: 50 }
   ) {
     ads {

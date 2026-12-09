@@ -62,7 +62,7 @@ Search deals by advertiser:
 ## Step 3 — Deal group context (if applicable)
 
 ```graphql
-{ buyerDealGroup(id: "12345") { id name status dealIds } }
+{ buyerDealGroup(id: "12345") { id name status dealIds { inventorySourceId dealId } } }
 ```
 
 ## Step 4 — Confirm deal performance via mcpStats
@@ -91,7 +91,7 @@ metrics (rather than delivery indications). Validated query:
     rows(
       filter: {
         date: { from: "2026-06-01", to: "2026-06-30" }
-        advertiser: { ids: ["2133936"] }
+        advertiser: { ids: ["11111"] }
       }
       paging: { offset: 0, limit: 50 }
       sort: [{ column: 1, direction: desc }]

@@ -38,7 +38,7 @@ pricing, periods, and environments into the input.
 1. Read the live line item using `rtbLineItem(id:)` (the `id` is the RTB setup ID from `rtbLineItems()`, not the placement ID) to get current targeting, inventory, and pricing. A line item ID from the user is the placement ID, so resolve it first (see "Resolve a line item ID" in adform-line-items)
 2. Mirror the complete line item structure into the `ForecastingRtbLineItemInput` payload
 3. Run `rtbLineItemForecasting` with the mirrored input
-4. Pair `cpms` and `winRates` arrays by index to read the CPM-vs-win-rate curve
+4. Pair the `bidlandscape.cpms` and `bidlandscape.winRates` arrays by index to read the CPM-vs-win-rate curve
 
 ## Inline execute examples
 
@@ -69,26 +69,42 @@ targeting and will overstate reachable supply.
 {
   rtbLineItemForecasting(lineItem: {
     name: "Forecast"
-    campaignId: "3993873"
-    # mirror the full targeting and inventory from the live line item
+    campaignId: "22222"
+    placementId: "88888"          # the line item ID the trader sees, not the RTB setup ID
+    periods: [{ start: "2026-07-01", end: "2026-07-31" }]
+    pricing: { cpm: { price: 2.5 } }
+    inventories: [{ id: "42", buyingType: openExchange }]
+    targetings: [{ name: "All users" }]
+    environments: [web]
+    # mirror the rest of the targeting and inventory from the live line item
   }) {
-    cpms
-    winRates
-    reachableCookies
-    reachableRequests
+    bidlandscape {
+      cpms
+      winRates
+      currency
+      exact { cpm winRate }
+    }
+    cookies
+    requests
   }
 }
 ```
 
-`cpms` and `winRates` are parallel arrays — pair index N of `cpms` with index N of `winRates`
-to read the curve.
+`name`, `campaignId`, `placementId`, `periods`, `pricing`, `inventories`, `targetings` and
+`environments` are all required. The values above are placeholders: fill each one from the
+live line item.
 
-**Currency.** The forecast returns no currency field, and `rtbLineItemForecasting` takes no
-`currencyCode` argument. The `cpms` values and the line item's `deals.bidPrice` are in the
-parent campaign's currency — resolve it from `campaigns { currency }` for the
-`campaignId` you passed, and label every CPM figure with it. Never present a bare CPM number,
-and never compare a CPM recommendation against a deal floor price without first confirming
-both are in the same currency (deal `currencyCode` is independent — see
+`bidlandscape.cpms` and `bidlandscape.winRates` are parallel arrays — pair index N of `cpms`
+with index N of `winRates` to read the curve. `bidlandscape.exact` gives the win rate at the
+line item's own CPM. `cookies` and `requests` are the reachable unique cookies and bid
+requests over the forecast period.
+
+**Currency.** `bidlandscape.currency` is the currency of the `cpms` values;
+`rtbLineItemForecasting` takes no `currencyCode` argument. Label every CPM figure with that
+currency. If `currency` comes back empty, the values are in the parent campaign's currency —
+resolve it from `campaigns { currency }` for the `campaignId` you passed. Never present a bare
+CPM number, and never compare a CPM recommendation against a deal floor price without first
+confirming both are in the same currency (deal `currencyCode` is independent — see
 adform-inventory-deals).
 
 ---
@@ -134,7 +150,7 @@ fix. Validated query:
     rows(
       filter: {
         date: { from: "2026-06-01", to: "2026-06-30" }
-        advertiser: { ids: ["2133936"] }
+        advertiser: { ids: ["11111"] }
       }
       paging: { offset: 0, limit: 50 }
       sort: [{ column: 0, direction: desc }]
