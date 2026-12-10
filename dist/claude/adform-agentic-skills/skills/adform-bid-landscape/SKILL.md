@@ -163,3 +163,30 @@ If the dominant bid reason is price-floor-related, the bid landscape CPM
 recommendation is the primary fix. If non-price reasons dominate, flag them
 to the trader alongside the CPM recommendation so they are not surprised that
 raising the bid alone does not resolve the win rate shortfall.
+
+If the bid reason query fails at run time, use the loss rate by inventory source instead:
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    totals
+    columns {
+      dimensions { rtbInventorySource { name } }
+      metrics { rtbBids rtbLostBids rtbLossRate rtbWinRate impressions }
+    }
+    rows(
+      filter: {
+        date: { from: "2026-06-01", to: "2026-06-30" }
+        lineItem: { ids: ["67890"] }
+      }
+      paging: { offset: 0, limit: 50 }
+      sort: [{ column: 1, direction: desc }]
+    )
+  }
+}
+```
+
+`rtbLossRate` (lost bids ÷ bids, sampled) and `rtbWinRate` are fractions. A high loss rate
+concentrated on one inventory source suggests that exchange's floor sits above the current bid,
+which is the case the bid landscape addresses.

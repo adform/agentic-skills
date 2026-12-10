@@ -94,6 +94,35 @@ Max 30-day window per call:
 
 ---
 
+## Step 5 — Booked versus delivered per line item (optional)
+
+For orders whose line items are bought in units rather than on RTB budgets, check delivered
+units against the booking. Set the date range from the campaign start to today.
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    columns {
+      dimensions { order { id name } lineItem { name buyType } }
+      metrics {
+        booked(mpCalculationTime: total)
+        delivered
+        deliveredPercent(mpCalculationTime: total)
+        overdeliveredPercent(mpCalculationTime: total)
+      }
+    }
+    rows(
+      filter: { date: { from: "2026-10-01", to: "2026-11-30" }, campaign: { ids: ["12345"] } }
+      paging: { offset: 0, limit: 100 }
+    )
+  }
+}
+```
+
+`deliveredPercent` is a fraction of the booking, counted in the line item's `buyType`. RTB line
+items show 0 booked; judge them from the delivery indications above.
+
 ## Reading the results
 
 - **Under-delivery risk**: `effectiveFlightProjectedDelivery` materially below

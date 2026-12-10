@@ -91,6 +91,41 @@ The `id` is the line item's placement ID (`id` from `agencyListItems { lineItems
 `totalGoal: 0` means there is no booked goal to measure pacing against. `deliveryDeviationPercentage`
 also returns 0 in that case, so do not read it as on track.
 
+## Booked versus delivered — direct line items
+
+For line items bought in units (impressions, clicks, viewable impressions, days or conversions),
+`mcpStats` compares delivered units with the booking. Set the date range from the campaign's
+start to today so `mpCalculationTime: total` measures delivery against the whole booking.
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    totals
+    columns {
+      dimensions { lineItem { id name buyType startDate endDate } }
+      metrics {
+        booked(mpCalculationTime: total)
+        delivered
+        deliveredPercent(mpCalculationTime: total)
+        overdeliveredPercent(mpCalculationTime: total)
+      }
+    }
+    rows(
+      filter: { date: { from: "2026-10-01", to: "2026-11-30" }, campaign: { ids: ["12345"] } }
+      paging: { offset: 0, limit: 100 }
+    )
+  }
+}
+```
+
+- Booked and delivered count in the line item's `buyType`; always show it beside them.
+- `deliveredPercent` and `overdeliveredPercent` are fractions: `0.82` is 82% delivered.
+- RTB line items have no booked volume and show 0 booked. Use the RTB pacing queries above for
+  them.
+- Compare `deliveredPercent` with the share of the flight already elapsed (from `startDate` and
+  `endDate`) to judge whether a direct line item is on pace.
+
 ## Daily trend — when did pacing change?
 
 Max 30-day window. Also available as `orderDailyDeliveryIndications` and
@@ -177,8 +212,8 @@ If `campaign(id:)` returns no data, the ID is wrong, so resolve it again. If the
   for it to return data. Report those line items as having no delivery recorded in the last 13
   months, after confirming with `directLineItem(id:)` that the ID exists. Use adform-delivery-health
   to check why.
-- Point the user to the **Campaign Delivery Report** in Adform FLOW to assess delivery against
-  booked values (Booked, Delivered, Over / Underdelivered).
+- Assess delivery against booked values with the booked versus delivered query above, or the
+  Campaign Delivery report in adform-standard-reports (Booked, Delivered, Over/Underdelivered).
 
 ## Presenting
 

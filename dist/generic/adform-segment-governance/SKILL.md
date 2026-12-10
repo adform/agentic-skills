@@ -67,6 +67,37 @@ composition. Keep calls sequential (~1–2s apart).
 To check whether a segment is referenced by active line items, search for its ID in line item
 targeting. Cross-reference using adform-line-items.
 
+### Delivery evidence from stats
+
+`mcpStats` shows which DMP segments were actually used to win impressions in RTB, with their
+impressions and data cost:
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    columns {
+      dimensions { dmpDspSegment { ids name source } campaign { currencyName } }
+      metrics {
+        impressions(adUniqueness: all, dataSource: adform)
+        clicks(adUniqueness: all, dataSource: adform)
+        dmpDspDataCost
+      }
+    }
+    rows(
+      filter: { date: { from: "2026-11-01", to: "2026-11-30" }, advertiser: { ids: ["11111"] } }
+      paging: { offset: 0, limit: 200 }
+    )
+  }
+}
+```
+
+A segment that appears here delivered in the period. A segment from Step 1 that is missing here
+had no RTB delivery in the period, which supports a stale or unused finding. Rows reading `n/a`
+are impressions bought without DMP data. `source` says whether the segment was used as built
+(original), through ID Fusion or through audience extension. For performance by segment, use
+adform-audience-data-performance.
+
 ## Identifying rule weaknesses
 
 Inspect `rule.expression` for:
@@ -80,6 +111,7 @@ Inspect `rule.expression` for:
 ## Presenting
 
 Two tables. Usage: segment name, status, reach (`uidTotalCount`), last impression date,
-referenced in active targeting (yes or no). Rule audit: segment name, rule summary, issue found.
+impressions and data cost in the period (from stats), referenced in active targeting (yes or
+no). Rule audit: segment name, rule summary, issue found.
 Lead with high-reach segments that are unused, and any segment with an invalid or logic-weak
 rule that may be wasting data spend.

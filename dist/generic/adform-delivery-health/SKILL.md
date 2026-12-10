@@ -105,6 +105,37 @@ the platform's reason label for each no-bid category (e.g. price floor, creative
 audit, targeting mismatch). Add this table to the delivery health summary when
 pricing or budget is flagged.
 
+### Loss rate by inventory source
+
+The bid reason breakdown fails at run time on some accounts. The loss rate split by inventory
+source works without it and shows where bids are lost:
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    totals
+    columns {
+      dimensions { rtbInventorySource { name } }
+      metrics { rtbBids rtbLostBids rtbLossRate rtbWinRate impressions }
+    }
+    rows(
+      filter: {
+        date: { from: "2026-06-01", to: "2026-06-30" }
+        lineItem: { ids: ["67890"] }
+      }
+      paging: { offset: 0, limit: 50 }
+      sort: [{ column: 1, direction: desc }]
+    )
+  }
+}
+```
+
+`rtbLossRate` is lost bids ÷ bids and `rtbWinRate` is impressions ÷ bids; both come back as
+fractions and the loss figures are based on sampled data. Bids lose when they are outbid or when
+the creative needs further review. One inventory source with a much higher loss rate than the
+rest points at a floor or creative requirement on that exchange.
+
 ---
 
 ## Reading the checks

@@ -322,6 +322,32 @@ sweep's inline `stats` settles most cases on its own:
   bids", check that `yesterday` shows the same and that the line item has no spend or tracked
   ads in the same period
 
+The RTB loss rate shows how many of the line item's bids lost the auction:
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    columns {
+      dimensions { lineItem { id name } }
+      metrics { rtbBids rtbLostBids rtbLossRate rtbWinRate impressions }
+    }
+    rows(
+      filter: {
+        date: { from: "2026-06-08", to: "2026-06-14" }
+        lineItem: { ids: ["67890"] }
+      }
+      paging: { offset: 0, limit: 50 }
+    )
+  }
+}
+```
+
+`rtbLossRate` is lost bids ÷ bids, returned as a fraction and based on sampled data. Bids lose
+when they are outbid or when the creative needs further review. A high loss rate with a low win
+rate supports a pricing diagnosis; a high loss rate alongside creative audit warnings points at
+the creative.
+
 An `mcpStats` breakdown by `bidReason` can name the reason behind lost bids, but on some
 accounts it fails at run time with "Request dimension/metric combination is not valid", even
 though the query validates. Try it once:
