@@ -77,7 +77,7 @@ metrics (rather than delivery indications). Validated query:
     totalRowCount
     totals
     columns {
-      dimensions { rtbDeal { id } campaign { currencyName } }
+      dimensions { rtbDeal { id name } rtbInventorySource { name } campaign { currencyName } }
       metrics {
         impressions
         clicks
@@ -85,6 +85,7 @@ metrics (rather than delivery indications). Validated query:
         ecpm(costType: rtb)
         rtbBids
         rtbWinRate
+        rtbLossRate
         rtbMediaCost
       }
     }
@@ -94,7 +95,7 @@ metrics (rather than delivery indications). Validated query:
         advertiser: { ids: ["11111"] }
       }
       paging: { offset: 0, limit: 50 }
-      sort: [{ column: 1, direction: desc }]
+      sort: [{ column: 4, direction: desc }]
     )
   }
 }
@@ -104,7 +105,10 @@ Cross-reference the `rtbDeal.id` values in the result against the deal IDs from
 Step 1. A deal present in Step 1 but absent from mcpStats rows (or with zero
 impressions after metric post-filtering) confirms zero delivery. Use
 `rtbWinRate` to distinguish a pricing problem (low win rate, non-zero bids) from
-a supply problem (zero bids).
+a supply problem (zero bids). `rtbLossRate` (lost bids ÷ bids, sampled) adds the
+other side: a high loss rate means bids reach the auction but are outbid or held
+for creative review. Both rates are fractions. `rtbDeal { name }` and
+`rtbInventorySource { name }` label each deal and its exchange in the result.
 
 > **Cost and currency.** `cost` and `ecpm` take a `costType` argument with no
 > documented default; `rtb` is used above because deals are RTB buys. State the

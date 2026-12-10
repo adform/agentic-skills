@@ -3,9 +3,10 @@ name: adform-campaign-performance
 description: >-
   Campaign performance overview for Adform FLOW DSP. Portfolio-level view of campaigns
   including spend, pacing, projected delivery, budget deviation, and — via mcpStats —
-  actual performance metrics such as CTR, viewability rate, video completion, and eCPM.
-  For delivery health issues use adform-delivery-health; for full dimensional reporting
-  use adform-stats-performance.
+  actual performance metrics such as CTR, viewability rate, video completion, eCPM, and
+  booked versus delivered. For delivery health issues use adform-delivery-health; for full
+  dimensional reporting use adform-stats-performance; for the ready-made standard reports
+  use adform-standard-reports; for unique reach and frequency use adform-reach-frequency.
 ---
 
 # Campaign Delivery Overview
@@ -26,6 +27,8 @@ deviation across all campaigns for an advertiser.
 - Viewability rate (IAB), viewable impressions
 - Video completion rate, video starts
 - Conversions, eCPA, sales
+- Booked versus delivered units and over- or under-delivery percentage, per line item
+- Breakdowns by country, device, environment and inventory source
 
 For a portfolio-level delivery sweep use the delivery indications pattern below.
 For performance metrics add an `mcpStats` call scoped to the same advertiser and
@@ -133,7 +136,7 @@ set and date range. Validated query:
     totalRowCount
     totals
     columns {
-      dimensions { date { date } campaign { id currencyName } }
+      dimensions { date { date } campaign { id name currencyName } }
       metrics {
         impressions
         clicks
@@ -160,7 +163,9 @@ set and date range. Validated query:
 ```
 
 Merge the mcpStats result with delivery indications client-side using campaign
-ID as the join key.
+ID as the join key. `campaign { name }` labels each row, so no separate name
+lookup is needed for the performance table. Rates such as `ctr` and
+`viewImpressionsPercentIAB` come back as fractions (`0.73` is 73%).
 
 > **Cost reporting rules.** `cost` and the eCP* metrics take a `costType`
 > argument with no documented default, and `mcpStats` returns costs in campaign

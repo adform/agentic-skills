@@ -3,15 +3,20 @@ name: adform-stats-performance
 description: >-
   Dimensional performance reporting for Adform FLOW DSP using mcpStats. Query
   actual ad serving metrics — impressions, clicks, CTR, eCPM, cost, viewability,
-  video completion, conversions, RTB win rate, bid reasons — broken down by date,
-  campaign, line item, advertiser, domain, deal, banner, order, tag, page, mobile
-  app, or bid reason. Supports pagination, sorting, and metric post-filtering.
-  date filter is always required. Trigger on "show me performance", "CTR by
-  campaign", "viewability metrics", "domain breakdown", "bid reason analysis",
-  "what was eCPM last month", "video completion rate", "impressions by date",
-  "deal performance stats", "how many bids did we lose and why". For delivery
-  pacing and budget flight use adform-pacing-check or adform-reporting; for
-  forward-looking forecasts use adform-reach-forecast. Read-only.
+  video completion, conversions, booked versus delivered, RTB win and loss rate,
+  bid reasons — broken down by date, week or month, campaign, order, line item,
+  advertiser, media, domain, deal, inventory source, banner, tag, page, mobile app,
+  country, region, city, device, browser, environment, creative type, ad position,
+  audience, budget flight or DOOH screen. Supports pagination, sorting, and metric
+  post-filtering. date filter is always required. Trigger on "show me
+  performance", "CTR by campaign", "viewability metrics", "domain breakdown",
+  "performance by country", "by device", "by inventory source", "bid reason
+  analysis", "what was eCPM last month", "video completion rate", "impressions by
+  week", "deal performance stats", "how many bids did we lose and why". For the
+  ready-made standard reports use adform-standard-reports; for reach and frequency
+  use adform-reach-frequency; for delivery pacing and budget flight use
+  adform-pacing-check or adform-reporting; for forward-looking forecasts use
+  adform-reach-forecast. Read-only.
 ---
 
 # Adform stats performance reporting (mcpStats)
@@ -25,15 +30,6 @@ Runs on the Adform GraphQL MCP. Use `graphql_validate` to check every query
 before `graphql_execute`. Use `graphql_introspect` on `McpStatsFilterInput`,
 `McpStatsDimensions`, or `McpStatsMetrics` to discover fields. Keep calls
 sequential (~1–2s apart).
-
-> **The introspection cache lags the live endpoint.** `graphql_introspect`,
-> `graphql_search` and `graphql_validate` serve a cached schema snapshot.
-> Three deployed cost metrics — `rtbBrandSafetyCost`,
-> `rtbContextualTargetingCost` and `rtbCrossDeviceCost` — are rejected by
-> `graphql_validate` with "type `McpStatsMetrics` does not have a field X",
-> but execute correctly against the live endpoint. Verify those three with
-> `graphql_execute` only, and never drop them from a query because validate
-> rejected them.
 
 ---
 
@@ -66,6 +62,16 @@ sequential (~1–2s apart).
 - `rows` returns `[[JSONType]]` — a 2D array; each inner array is one row, values
   align positionally with the declared columns (dimensions first, then metrics).
 - `totals` returns `JSONType` — a flat object with the same column keys summed.
+- **Rates come back as fractions.** CTR, viewable rate, win rate and unique
+  reach percentage return `0.73` for 73%, and the other `…Percent`, `…Rate` and
+  `…Pct` metrics follow the same convention. Multiply by 100 before presenting.
+  A rate above 1 across many rows is the sign a metric is already a percentage;
+  check before converting it.
+- **Not every dimension supports every metric.** A valid query can still fail at
+  run time with `Request dimension/metric combination is not valid` (reason
+  `invalidCombination`). Booked and delivered metrics, for example, cannot be
+  split by country. Drop the metric that does not fit, or split the query, and
+  say which combination failed.
 - `paging.limit` is typed as `Limit` scalar — use integers up to a reasonable
   page size (50–200); paginate with `offset` for large result sets.
 - **At most 10 metrics per query.** An 11th returns `tooManyMetrics`
@@ -79,36 +85,95 @@ sequential (~1–2s apart).
 ## Dimension reference
 
 Declare only the sub-fields you need. Each sub-field corresponds to one column
-in the result rows.
+in the result rows. Names are available directly (`campaign { name }`,
+`media { name }`, `order { name }`), so a separate name lookup is not needed.
 
 ```graphql
 columns {
   dimensions {
-    date        { date }           # transaction date (YYYY-MM-DD)
-    date        { utc }            # date in UTC timezone
-    date        { hour }           # hour of day (0–23)
-    date        { weekday }        # weekday name
-    advertiser  { id }
-    campaign    { id }
-    campaign    { currencyName }   # campaign currency
-    order       { id }
-    lineItem    { id }
-    lineItem    { name }
-    banner      { id }
-    banner      { name }
-    tag         { id }
-    tag         { name }
-    page        { id }
-    page        { name }
+    # Time
+    date        { date utc hour weekday dayMonth week month year yearWeek yearMonth }
+
+    # Account hierarchy
+    advertiser  { id name industryVertical }
+    campaign    { id name type endDate currencyName }   # currencyName labels every cost
+    order       { id name }
+    lineItem    { id name buyType programmaticBuyType startDate endDate }
+    media       { id name country }                      # media = publisher
+    mediaNetwork { id name }
+
+    # Budget settings
+    campaignBudget       { amount spend goal type }
+    orderBudgetFlight    { name startDate endDate amount pacing goal type }
+    lineItemBudgetFlight { name startDate endDate amount pacing goal type }
+
+    # Creative
+    banner      { id globalId name size type dcoProduct }
+    bannerFormat { name }
+    bannerAdMessage { name }
+    bannerClick { detail paidKeyword }
+    adCreativeType { name }        # Video, Display, Pixel Tag
+    adInteractionType { name }     # view-through or click-through
+    dynamicAd   { name }
+    event       { name }           # banner event
+    tag         { id name }
+    viewability { timeInterval }   # how long the banner was viewable
+
+    # Inventory and RTB
     rtbDomain   { name }           # 2nd-level domain (e.g. cnn.com)
-    rtbDeal     { id }
+    rtbDeal     { id name inventoryDealId }
+    rtbInventorySource { id name }
+    rtbCategory { name parentCategories }
+    rtbAdPosition { name }         # above or below the fold
+    rtbAudience { name }
     bidReason   { name }           # DSP no-bid reason or successful bid reason
-    mobileApp   { id }
-    mobileApp   { name }
+    mobileApp   { id name }
     mobileAppStore { name }
+    videoPlacementType { name }    # in-stream or out-stream
+    videoPosition { name }         # pre-, mid- or post-roll
+    dooh { screenId screenName venueTypeId venueTypeCode screenPublisher
+           screenLatitude screenLongitude screenCountry screenRegion
+           screenCity screenZipCode }
+
+    # Audience data
+    dmpDspDataProvider { ids name }
+    dmpDspSegment { ids name source }
+    dmpRotatorDataProvider { ids name }
+    dmpRotatorSegment { ids name source }
+    crossDeviceDataProvider { name }
+    frequency   { campaign lineItem }   # see adform-reach-frequency
+
+    # Geography
+    continent   { name }
+    country     { name }
+    region      { name }
+    city        { name }
+    zip         { code parentCode }
+
+    # Device and connection
+    deviceType  { name }
+    deviceModel { name }
+    browser     { name language }
+    screenSize  { resolution }
+    connectionType { name }
+    environmentType { name }       # Desktop, Mobile Web, Mobile In-App, CTV
+
+    # Site tracking
+    page        { id name website }
+    referrer    { type }
+    reactionTime { intervalDays }  # days between click (or impression) and conversion
+    seAccount   { name }
   }
 }
 ```
+
+Notes:
+- `lineItem { buyType }` is the unit booked and delivered metrics count in
+  (impressions, clicks, viewable impressions, days, weeks, months, conversions).
+  Always show it beside them.
+- `date { week }` and `date { month }` carry no year. For a period that crosses a
+  year boundary use `yearWeek` or `yearMonth`.
+- DOOH values are shown exactly as the SSP provided them.
 
 ---
 
@@ -180,6 +245,86 @@ metrics {
   roi
 }
 ```
+
+### Booked versus delivered
+```graphql
+metrics {
+  booked(mpCalculationTime: reportingPeriod)       # booked units in the line item's buy type
+  delivered
+  deliveredPercent(mpCalculationTime: reportingPeriod)
+  overdelivered(mpCalculationTime: reportingPeriod)
+  overdeliveredPercent(mpCalculationTime: reportingPeriod)
+  deliveredCostPercent(mpCalculationTime: reportingPeriod, costType: rtb)
+}
+```
+
+Use with `lineItem { name buyType }`. `mpCalculationTime` is `reportingPeriod`
+(the booking within the report dates) or `total` (the whole booking). Split
+versions exist per unit: `bookedImpressions`, `bookedClicks`,
+`bookedConversions`, `bookedTime`, `deliveredImpressionsPercent`,
+`deliveredClicksPercent`, `deliveredConversionsPercent` and `deliveredTime`;
+each is filled only for line items booked in that unit. RTB line items have no
+booked volume. `mpAmount` and `mpPrice` give the media plan amount and unit price
+as `gross`, `net` or `net2`.
+
+### Viewability spread and verification
+```graphql
+metrics {
+  eligibleImpressions
+  measurableRate
+  impressionDistributionViewablePctIAB
+  impressionDistributionNonViewablePctIAB
+  impressionDistributionUndeterminedPct
+  nonViewableImpressionsIAB
+  verifiedImpressions
+  blockedImpressionsPercent
+}
+```
+
+Custom1 and Custom2 versions (`viewImpressionsCustom1`,
+`nonViewableImpressionsCustom2`, `impressionDistributionViewablePctCustom1` and
+so on) use the thresholds in the campaign's Ad Viewability Settings. IAB
+viewability metrics are MRC-accredited only when reported with the
+`adCreativeType` dimension.
+
+### RTB loss
+```graphql
+metrics {
+  rtbBids
+  rtbLostBids              # sampled
+  rtbLossRate              # rtbLostBids / rtbBids, sampled
+  rtbWinRate
+  impressions
+}
+```
+
+`rtbLostBids` and `rtbLossRate` are based on sampled lost-bid data. `lostBids`
+is a separate lost-bid count, used with the `bidReason` dimension in example 3.
+
+### Reach and frequency
+`uniqueReach`, `uniqueReachPercent`, `avgFrequencyV2` and
+`nonAddressableTrackedAds`. Their `reachUniqueness` argument and rules (never sum
+unique reach across rows) are in adform-reach-frequency.
+
+### Site tracking, product data and DCO
+```graphql
+metrics {
+  visits(adInteraction: all)
+  newVisitsPercent(adInteraction: all)
+  covVisitsPercent         # conversions / visits
+  sysvarBasketSize
+  sysvarProductCount
+  sysvarProductSales
+  dcoProductViews          # product retargeting item views
+  ctrDco
+}
+```
+
+`conversionsSpecsByPage` and `pageviewsSpecsByPage` list conversions and
+pageviews per tracked page. `expansionRate`, `ctrAdjusted` and
+`videoPlayTimePercentCount(videoEventType: _25Percent | _50Percent | _75Percent)`
+cover creative and video interaction. `ecpmots` is cost per thousand DOOH
+opportunities.
 
 ---
 
@@ -373,8 +518,7 @@ creatives or audience extensions before treating it as an error.
 **"RTB ID Fusion Cost"**. Do not invent an alias such as `rtbIdFusionCost` —
 the field name is `rtbCrossDeviceCost`.
 
-`rtbBrandSafetyCost`, `rtbContextualTargetingCost` and `rtbCrossDeviceCost` are
-the three fields the introspection cache rejects. They execute fine. They
+`rtbBrandSafetyCost`, `rtbContextualTargetingCost` and `rtbCrossDeviceCost`
 return 0 where the corresponding feature is not enabled on the campaign, which
 is correct rather than missing data.
 
@@ -603,8 +747,7 @@ Call A — totals and the first fee components:
 }
 ```
 
-Call B — the remaining fee components. `graphql_validate` rejects the first
-three fields from the cache; execute anyway:
+Call B — the remaining fee components:
 
 ```graphql
 {
@@ -630,6 +773,41 @@ three fields from the cache; execute anyway:
 
 Present the sum of the fee components next to `cost`, and label the currency
 from `currencyName`.
+
+### 7. Where delivery went — country, environment and inventory source
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    totals
+    columns {
+      dimensions {
+        country { name }
+        environmentType { name }
+        rtbInventorySource { name }
+        campaign { currencyName }
+      }
+      metrics {
+        impressions
+        clicks
+        ctr
+        viewImpressionsPercentIAB
+        cost(costType: rtb)
+        ecpm(costType: rtb)
+      }
+    }
+    rows(
+      filter: {
+        date: { from: "2026-11-01", to: "2026-11-30" }
+        campaign: { ids: ["12345"] }
+      }
+      paging: { offset: 0, limit: 100 }
+      sort: [{ column: 4, direction: desc }]
+    )
+  }
+}
+```
 
 ---
 
@@ -658,6 +836,10 @@ from `currencyName`.
 ---
 
 ## Reading rows results
+
+Each leaf in `columns {}` returns its column index, so the response's `columns`
+object is a map from field to position:
+`"columns": { "dimensions": { "campaign": { "name": 0 } }, "metrics": { "impressions": 1 } }`.
 
 `rows` is a 2D array `[[JSONType]]`. The column order matches exactly the order
 in which dimensions and metrics were declared inside `columns {}` — dimensions
@@ -691,6 +873,13 @@ iterating all pages.
 - For large result sets, paginate using `offset` and use `totalRowCount` to
   determine how many pages are needed.
 - Always show `totals` as a summary row at the top or bottom of the table.
+
+- Show names, not only IDs: add `campaign { name }`, `order { name }`,
+  `lineItem { name }` or `media { name }` to the dimensions.
+- Dimension values of `n/a` mean the value was not available for those
+  impressions (for example, impressions bought without DMP data). Keep them as
+  their own row.
+- Convert fractional rates to percentages.
 
 **Cost figures specifically:**
 - Label every cost and eCP* figure with its currency, taken from the

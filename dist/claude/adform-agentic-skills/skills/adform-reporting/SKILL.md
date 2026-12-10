@@ -3,10 +3,12 @@ name: adform-reporting
 description: >-
   Campaign delivery and spend reporting for Adform FLOW DSP. Monitor current spend, pacing,
   budget flight status, and delivery projections via delivery indications. Also surfaces
-  dimensional performance metrics (CTR, viewability, video, conversions, eCPM, domain
-  breakdown, bid reasons) via mcpStats. For delivery health root-cause use
-  adform-delivery-health; for a dedicated performance reporting workflow use
-  adform-stats-performance.
+  dimensional performance metrics (CTR, viewability, video, conversions, eCPM, booked
+  versus delivered, domain, country, device and inventory source breakdowns, bid reasons)
+  via mcpStats. For delivery health root-cause use adform-delivery-health; for a dedicated
+  performance reporting workflow use adform-stats-performance; for the ready-made standard
+  reports (Display Performance, Costs, Campaign Geography and the rest) use
+  adform-standard-reports.
 ---
 
 # Campaign Delivery Reporting
@@ -26,8 +28,12 @@ This skill covers two complementary reporting surfaces:
 - Line item delivery health indicators
 
 **Performance stats via mcpStats** (CTR, viewability, video, conversions):
-- Impressions, clicks, CTR, eCPM, cost — broken down by date, campaign, order,
-  line item, banner, domain, deal, bid reason, mobile app, tag, or page
+- Impressions, clicks, CTR, eCPM, cost — broken down by date, week or month,
+  campaign, order, line item, media, banner, domain, deal, inventory source, bid
+  reason, mobile app, tag, page, country, region, city, device, browser,
+  environment or creative type
+- Booked versus delivered units and over- or under-delivery percentage per line
+  item, in the line item's buy type
 - Viewability metrics: viewable impressions (IAB), viewability %, measurable
   impressions, avg viewability time
 - Video metrics: video starts, completions, completion rate, start rate
@@ -36,7 +42,9 @@ This skill covers two complementary reporting surfaces:
 - Metric post-filtering (e.g. only rows where impressions > 0)
 
 For dimensional performance queries, use `mcpStats` (see adform-stats-performance
-skill). For delivery pacing use the delivery indications queries in this skill.
+skill). For a named standard report, such as Display Performance or Costs, use
+adform-standard-reports. For delivery pacing use the delivery indications queries
+in this skill.
 
 > **Cost and currency.** Any cost or eCP* metric pulled from `mcpStats` takes a
 > `costType` argument that has no documented default and materially changes the

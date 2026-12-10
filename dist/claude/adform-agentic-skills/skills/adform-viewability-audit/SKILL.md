@@ -117,6 +117,48 @@ and "what was actually measured". Validated query:
 }
 ```
 
+### Measured viewability by environment and creative type
+
+IAB viewability metrics are MRC-accredited only when reported with the Ad Creative Type
+dimension, so break measured viewability down by `adCreativeType` and `environmentType` before
+comparing campaigns:
+
+```graphql
+{
+  mcpStats {
+    totalRowCount
+    totals
+    columns {
+      dimensions { campaign { id name } adCreativeType { name } environmentType { name } }
+      metrics {
+        eligibleImpressions
+        measurableRate
+        impressionDistributionViewablePctIAB
+        impressionDistributionNonViewablePctIAB
+        impressionDistributionUndeterminedPct
+        viewImpressionsPercentIAB
+        avgViewabilityTime
+      }
+    }
+    rows(
+      filter: {
+        date: { from: "2026-06-01", to: "2026-06-30" }
+        advertiser: { ids: ["11111"] }
+      }
+      paging: { offset: 0, limit: 100 }
+    )
+  }
+}
+```
+
+- Every rate comes back as a fraction: `0.73` is 73%.
+- The viewable, non-viewable and undetermined distribution shares split eligible impressions, so
+  a high undetermined share means low measurement coverage rather than poor placement.
+- Custom1 and Custom2 versions of these metrics (`impressionDistributionViewablePctCustom1` and
+  so on) use the custom thresholds set in the campaign's Ad Viewability Settings.
+- `verifiedImpressions` and `blockedImpressionsPercent` add the net impressions counted and the
+  share blocked by brand safety.
+
 Join the mcpStats result to the campaign list from Step 1 using campaign ID. A
 campaign with deviating viewability settings (flagged in Step 2) should also
 show a materially different `viewImpressionsPercentIAB` in mcpStats — use this
@@ -137,7 +179,8 @@ to quantify the reporting impact of the misconfiguration.
 Consistency table: campaign, viewability type, duration (ms), and a settings
 verdict — MATCHES, DEVIATES, or NONE. Below the settings table, include a
 measured viewability table from mcpStats: campaign, impressions, viewable
-impressions (IAB), viewability rate %, measurable %, and avg viewability time.
+impressions (IAB), viewability rate %, measurable %, and avg viewability time,
+then the breakdown by creative type and environment.
 
 Cross-reference the two tables: campaigns with deviating settings should be
 expected to show divergent measured rates — flag the delta as the business

@@ -4,7 +4,7 @@ Read-only skills that help programmatic traders and campaign managers work with 
 
 ## What's included
 
-The plugin includes 33 skills, grouped by what they help you do. Claude picks the right one from your question, so you don't need to name a skill.
+The plugin includes 37 skills, grouped by what they help you do. Claude picks the right one from your question, so you don't need to name a skill.
 
 ### Find and look up
 
@@ -24,6 +24,7 @@ The plugin includes 33 skills, grouped by what they help you do. Claude picks th
 | `adform-line-items` | Inspect line item configuration, targeting, deals, and creatives |
 | `adform-tracking-tags` | Inspect tracking points, tracking filters, tags, and creatives |
 | `adform-targeting-segments` | Inspect targeting lists, segments, DMP taxonomy, and brand safety and contextual data |
+| `adform-targeting-templates` | Find, read, and audit saved targeting templates and domain templates |
 
 ### Pacing and delivery
 
@@ -41,7 +42,10 @@ The plugin includes 33 skills, grouped by what they help you do. Claude picks th
 |---|---|
 | `adform-campaign-performance` | Portfolio view of campaign spend, pacing, and key metrics |
 | `adform-reporting` | Monitor spend, pacing, and budget flights, with headline performance metrics |
-| `adform-stats-performance` | Break performance down by date, campaign, domain, deal, and more |
+| `adform-stats-performance` | Break performance down by date, campaign, country, device, inventory source, domain, deal, and more |
+| `adform-standard-reports` | Produce the 14 standard reports, such as Display Performance, Costs, and Campaign Geography |
+| `adform-reach-frequency` | Report unique reach, average frequency, and the frequency distribution |
+| `adform-audience-data-performance` | Compare performance and data cost by DMP segment, data provider, and RTB audience |
 
 ### Forecasting and planning
 
@@ -69,7 +73,7 @@ The plugin includes 33 skills, grouped by what they help you do. Claude picks th
 | `adform-stale-entity-audit` | Find ended campaigns and orphaned line items still marked active |
 | `adform-taxonomy-governance` | Audit names against a naming convention and check required labels |
 | `adform-frequency-cap-audit` | Check line item frequency caps against the brief |
-| `adform-viewability-audit` | Check viewability settings are consistent across campaigns |
+| `adform-viewability-audit` | Check viewability settings are consistent across campaigns, alongside measured viewability |
 | `adform-channel-conflict-audit` | Find direct and RTB line items targeting the same inventory |
 | `adform-creative-discrepancy-audit` | Check that the ads serving match the creative setup |
 | `adform-segment-governance` | Find stale or unused first-party segments |
