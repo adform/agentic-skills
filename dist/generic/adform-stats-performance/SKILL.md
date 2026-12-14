@@ -2,21 +2,18 @@
 name: adform-stats-performance
 description: >-
   Dimensional performance reporting for Adform FLOW DSP using mcpStats. Query
-  actual ad serving metrics — impressions, clicks, CTR, eCPM, cost, viewability,
-  video completion, conversions, booked versus delivered, RTB win and loss rate,
-  bid reasons — broken down by date, week or month, campaign, order, line item,
-  advertiser, media, domain, deal, inventory source, banner, tag, page, mobile app,
-  country, region, city, device, browser, environment, creative type, ad position,
-  audience, budget flight or DOOH screen. Supports pagination, sorting, and metric
-  post-filtering. date filter is always required. Trigger on "show me
+  served metrics — impressions, clicks, CTR, eCPM, cost, viewability, video
+  completion, conversions, booked versus delivered, RTB win and loss rate, bid
+  reasons — by date, campaign, order, line item, advertiser, media, domain, deal,
+  inventory source, banner, tag, page, app, geo, device, browser, creative type,
+  ad position, audience, budget flight or DOOH screen. Trigger on "show me
   performance", "CTR by campaign", "viewability metrics", "domain breakdown",
   "performance by country", "by device", "by inventory source", "bid reason
   analysis", "what was eCPM last month", "video completion rate", "impressions by
-  week", "deal performance stats", "how many bids did we lose and why". For the
-  ready-made standard reports use adform-standard-reports; for reach and frequency
-  use adform-reach-frequency; for delivery pacing and budget flight use
-  adform-pacing-check or adform-reporting; for forward-looking forecasts use
-  adform-reach-forecast. Read-only.
+  week", "deal performance stats", "how many bids did we lose and why". For
+  ready-made standard reports use adform-standard-reports; reach and frequency:
+  adform-reach-frequency; pacing and budget flight: adform-pacing-check or
+  adform-reporting; forecasts: adform-reach-forecast. Read-only.
 ---
 
 # Adform stats performance reporting (mcpStats)

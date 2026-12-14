@@ -12,6 +12,25 @@ SRC = ROOT / "dist" / "generic"
 # and the frontmatter here only ever uses top-level scalar keys.
 KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$")
 
+# Skill uploads are rejected when the description is longer than this.
+MAX_DESCRIPTION = 1024
+
+
+def description_text(lines: list[str]) -> str:
+    """Return the description with its folded continuation lines joined."""
+    parts: list[str] = []
+    inside = False
+    for line in lines:
+        if match := KEY.match(line):
+            inside = match.group(1) == "description"
+            value = match.group(2).strip()
+            if inside and value not in {">", ">-", ">+", "|", "|-", "|+"}:
+                parts.append(value)
+        elif inside:
+            parts.append(line.strip())
+    return " ".join(parts).strip()
+
+
 errors: list[str] = []
 seen: dict[str, pathlib.Path] = {}
 skills = sorted(SRC.glob("*/SKILL.md"))
@@ -45,10 +64,14 @@ for path in skills:
     elif keys["name"] != directory:
         errors.append(f"{rel}: frontmatter name '{keys['name']}' != directory '{directory}'")
 
-    # A folded value ('>-') leaves the key empty on its own line, so only the
-    # key's presence is meaningful here.
     if "description" not in keys:
         errors.append(f"{rel}: frontmatter missing 'description'")
+    elif not (length := len(description_text(lines[1:end]))):
+        errors.append(f"{rel}: 'description' is empty")
+    elif length > MAX_DESCRIPTION:
+        errors.append(
+            f"{rel}: 'description' is {length} characters, limit is {MAX_DESCRIPTION}"
+        )
 
     # build-plugin.sh flattens every skill into one directory, so a duplicate
     # name means one skill silently overwrites another.
